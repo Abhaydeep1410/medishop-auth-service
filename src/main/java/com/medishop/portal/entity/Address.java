@@ -1,9 +1,11 @@
 package com.medishop.portal.entity;
 
 import jakarta.persistence.*;
+import lombok.Data;
 
 @Entity
 @Table(name = "addresses")
+@Data
 public class Address {
 
     @Id

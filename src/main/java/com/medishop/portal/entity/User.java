@@ -2,12 +2,13 @@ package com.medishop.portal.entity;
 
 import com.medishop.portal.enums.Role;
 import jakarta.persistence.*;
+import lombok.Data;
 
 import java.time.LocalDateTime;
 import java.util.List;
 
 @Entity
-
+@Data
 @Table(name = "users")
 public class User {
 
