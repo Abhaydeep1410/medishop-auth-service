@@ -27,6 +27,8 @@ public class AuthController {
         return ResponseEntity.ok(new ApiResponse<>(token));
     }
 
+
+    @PostMapping("/signup")
     public ResponseEntity<ApiResponse<?>> signUp(@RequestBody SignUpDTO signUpDto){
         log.info("API Request: signUp request ");
         Long userId=userService.signUp(signUpDto);
