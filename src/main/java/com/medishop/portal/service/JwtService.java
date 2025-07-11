@@ -30,6 +30,14 @@ public class JwtService {
                 .signWith(getKey())
                 .compact();
     }
+    public String generateRefreshToken(User user) {
+        return Jwts.builder().
+                subject(user.getId().toString())
+                .issuedAt(new Date())
+                .expiration(new Date(System.currentTimeMillis()+60*1000))
+                .signWith(getKey())
+                .compact();
+    }
 
     public Long getUserIdFromToken(String token) {
         String userId= Jwts.parser().

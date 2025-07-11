@@ -43,4 +43,11 @@ public class AuthController {
         return ResponseEntity.ok(new ApiResponse<>("SignUp successful with id "+userId));
 
     }
+
+    @PostMapping("/refresh")
+    public ResponseEntity<ApiResponse<?>> refresh(HttpServletRequest request){
+        log.info("API Request: refresh request ");
+        return null;
+
+    }
 }
