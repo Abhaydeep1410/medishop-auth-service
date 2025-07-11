@@ -5,6 +5,9 @@ import com.medishop.portal.dto.LoginDTO;
 import com.medishop.portal.dto.SignUpDTO;
 import com.medishop.portal.service.AuthService;
 import com.medishop.portal.service.UserService;
+import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
@@ -20,10 +23,14 @@ public class AuthController {
     private final UserService userService;
 
     @PostMapping("/login")
-    public ResponseEntity<ApiResponse<?>> login(@RequestBody LoginDTO loginDto){
+    public ResponseEntity<ApiResponse<?>> login(@RequestBody LoginDTO loginDto, HttpServletResponse response, HttpServletRequest request) {
         log.info("API Request: login request ");
         String token=authService.login(loginDto);
         log.debug("API Response: generated jwt token: {} ", token);
+
+        Cookie cookie=new Cookie("token",token);
+        cookie.setHttpOnly(true);
+        response.addCookie(cookie);
         return ResponseEntity.ok(new ApiResponse<>(token));
     }
 

@@ -10,6 +10,7 @@ import org.modelmapper.ModelMapper;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.Optional;
@@ -20,6 +21,7 @@ public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
     private final ModelMapper modelMapper;
+    private final PasswordEncoder passwordEncoder;
 
     @Override
     public Long signUp(SignUpDTO signUpDto) {
@@ -28,6 +30,7 @@ public class UserServiceImpl implements UserService {
             throw new BadCredentialsException("Email already in use");
         }
         User userEntity= modelMapper.map(signUpDto,User.class);
+        userEntity.setPasswordHash(passwordEncoder.encode(signUpDto.getPassword()));
         User savedUser = userRepository.save(userEntity);
         return savedUser.getId();
     }
@@ -35,6 +38,12 @@ public class UserServiceImpl implements UserService {
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
          return userRepository.findByEmail(username)
-                 .orElseThrow(()->new ResourceNotFoundException("User with email "+username+" not found"));
+                 .orElseThrow(()->new BadCredentialsException("User with email "+username+" not found"));
+    }
+
+    @Override
+    public User getUserById(Long userId) {
+        return userRepository.findById(userId)
+                .orElseThrow(()->new BadCredentialsException("User with id "+userId+" not found"));
     }
 }
