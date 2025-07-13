@@ -1,9 +1,11 @@
 package com.medishop.portal.service.serviceImpl;
 
 import com.medishop.portal.dto.LoginDTO;
+import com.medishop.portal.dto.LoginResponseDto;
 import com.medishop.portal.entity.User;
 import com.medishop.portal.service.AuthService;
 import com.medishop.portal.service.JwtService;
+import com.medishop.portal.service.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -17,13 +19,24 @@ public class AuthServiceImpl implements AuthService {
 
     private final JwtService jwtService;
     private final AuthenticationManager authenticationManager;
+    private final UserService userService;
 
     @Override
-    public String login(LoginDTO loginDto) {
+    public LoginResponseDto login(LoginDTO loginDto) {
         Authentication authenticate = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(loginDto.getEmail(), loginDto.getPassword())
         );
         User user = (User) authenticate.getPrincipal();
-        return jwtService.generateToken(user);
+        String jwtToken=jwtService.generateToken(user);
+        String refreshToken=jwtService.generateRefreshToken(user);
+        return new LoginResponseDto(user.getId(),jwtToken,refreshToken);
+    }
+
+    @Override
+    public LoginResponseDto refreshToken(String refreshToken) {
+        Long userId=jwtService.getUserIdFromToken(refreshToken);
+        User user=userService.getUserById(userId);
+        String jwtToken=jwtService.generateToken(user);
+        return new LoginResponseDto(user.getId(),jwtToken,refreshToken);
     }
 }

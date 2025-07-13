@@ -7,7 +7,8 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class LoginReponseDto {
+public class LoginResponseDto {
+    private long userId;
     private String jwtToken;
     private String refreshToken;
 }
