@@ -5,6 +5,7 @@ import com.medishop.portal.dto.LoginDTO;
 import com.medishop.portal.dto.LoginResponseDto;
 import com.medishop.portal.dto.SignUpDTO;
 import com.medishop.portal.service.AuthService;
+import com.medishop.portal.service.SessionService;
 import com.medishop.portal.service.UserService;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
@@ -26,6 +27,7 @@ public class AuthController {
 
     private final AuthService authService;
     private final UserService userService;
+
 
     @Value("${deploy.env}")
     private String deployEnv;

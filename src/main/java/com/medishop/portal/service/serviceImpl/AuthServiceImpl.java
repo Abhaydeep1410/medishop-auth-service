@@ -5,6 +5,7 @@ import com.medishop.portal.dto.LoginResponseDto;
 import com.medishop.portal.entity.User;
 import com.medishop.portal.service.AuthService;
 import com.medishop.portal.service.JwtService;
+import com.medishop.portal.service.SessionService;
 import com.medishop.portal.service.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -20,6 +21,7 @@ public class AuthServiceImpl implements AuthService {
     private final JwtService jwtService;
     private final AuthenticationManager authenticationManager;
     private final UserService userService;
+    private final SessionService sessionService;
 
     @Override
     public LoginResponseDto login(LoginDTO loginDto) {
@@ -29,13 +31,16 @@ public class AuthServiceImpl implements AuthService {
         User user = (User) authenticate.getPrincipal();
         String jwtToken=jwtService.generateToken(user);
         String refreshToken=jwtService.generateRefreshToken(user);
+        sessionService.generateNewSession(user,refreshToken);
         return new LoginResponseDto(user.getId(),jwtToken,refreshToken);
     }
 
     @Override
     public LoginResponseDto refreshToken(String refreshToken) {
         Long userId=jwtService.getUserIdFromToken(refreshToken);
+        sessionService.validateSession(refreshToken);
         User user=userService.getUserById(userId);
+
         String jwtToken=jwtService.generateToken(user);
         return new LoginResponseDto(user.getId(),jwtToken,refreshToken);
     }
