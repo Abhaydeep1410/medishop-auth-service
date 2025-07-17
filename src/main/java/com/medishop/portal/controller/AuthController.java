@@ -43,6 +43,7 @@ public class AuthController {
         cookie.setHttpOnly(true);
         cookie.setSecure("production".equals(deployEnv));
         response.addCookie(cookie);
+
         return ResponseEntity.ok(new ApiResponse<>(loginResponseDto));
     }
 
@@ -67,5 +68,15 @@ public class AuthController {
 
         LoginResponseDto loginResponseDto= authService.refreshToken(refreshToken);
         return ResponseEntity.ok(new ApiResponse<>(loginResponseDto));
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<ApiResponse<?>> logout(HttpServletRequest request,HttpServletResponse response){
+        Cookie cookie=new Cookie("refreshToken",null);
+        cookie.setHttpOnly(true);
+        cookie.setSecure("production".equals(deployEnv));
+        cookie.setMaxAge(0);
+        response.addCookie(cookie);
+        return ResponseEntity.ok(new ApiResponse<>("Logout successful"));
     }
 }
