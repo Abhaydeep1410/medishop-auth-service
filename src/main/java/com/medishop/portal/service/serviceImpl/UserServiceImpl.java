@@ -1,6 +1,7 @@
 package com.medishop.portal.service.serviceImpl;
 
 import com.medishop.portal.dto.SignUpDTO;
+import com.medishop.portal.dto.UserDto;
 import com.medishop.portal.entity.User;
 import com.medishop.portal.exceptions.ResourceNotFoundException;
 import com.medishop.portal.service.UserService;
@@ -45,5 +46,18 @@ public class UserServiceImpl implements UserService {
     public User getUserById(Long userId) {
         return userRepository.findById(userId)
                 .orElseThrow(()->new BadCredentialsException("User with id "+userId+" not found"));
+    }
+
+    @Override
+    public UserDto getCurrentUserProfile(User user) {
+        return modelMapper.map(user,UserDto.class);
+    }
+
+    @Override
+    public void updateCurrentUserProfile(UserDto userDto, User user) {
+        user.setName(userDto.getName());
+        user.setEmail(userDto.getEmail());
+        user.setPhone(userDto.getPhone());
+        userRepository.save(user);
     }
 }
