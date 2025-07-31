@@ -37,10 +37,10 @@ public class User implements UserDetails, CurrentUser {
 
     private String passwordHash;
     private String phone;
-
     @ElementCollection(fetch = FetchType.EAGER)
     @Enumerated(EnumType.STRING)
     private Set<Role> roles;
+
 
     @CreationTimestamp
     @Column(updatable = false)
