@@ -1,0 +1,153 @@
+spring:
+  application:
+    name: auth-service
+  
+  profiles:
+    active: ${SPRING_PROFILE:dev}
+  
+  # Database Configuration
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:auth_db}
+    username: ${DB_USERNAME:auth_user}
+    password: ${DB_PASSWORD:auth_password}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 5
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+      pool-name: AuthServiceHikariPool
+  
+  # JPA Configuration
+  jpa:
+    hibernate:
+      ddl-auto: update  # Never use create-drop or update in production
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        jdbc:
+          batch_size: 20
+        order_inserts: true
+        order_updates: true
+  
+  # Flyway for Database Migrations
+  flyway:
+    enabled: false
+    baseline-on-migrate: true
+    locations: classpath:db/migration
+    validate-on-migrate: true
+  
+  # Redis Configuration
+  cache:
+    type: redis
+  redis:
+    host: ${REDIS_HOST:localhost}
+    port: ${REDIS_PORT:6379}
+    password: ${REDIS_PASSWORD:}
+    timeout: 2000ms
+    lettuce:
+      pool:
+        max-active: 8
+        max-idle: 8
+        min-idle: 2
+  
+  # Security
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: dummy
+            client-secret: dummy
+            scope: profile, email
+          github:
+            client-id: dummy
+            client-secret: dummy
+            scope: read:user, user:email
+
+# JWT Configuration
+jwt:
+  secretKey: ${JWT_SECRET_KEY:your-super-secret-key-must-be-at-least-256-bits-long-please-change-in-production}
+  accessTokenExpiry: 3600000    # 1 hour in milliseconds
+  refreshTokenExpiry: 2592000000 # 30 days in milliseconds
+
+# Rate Limiting Configuration
+rate-limit:
+  login:
+    capacity: 5              # Max requests
+    refillTokens: 5          # Tokens to add
+    refillDuration: 900      # 15 minutes in seconds
+  signup:
+    capacity: 3
+    refillTokens: 3
+    refillDuration: 3600     # 1 hour
+  refresh:
+    capacity: 10
+    refillTokens: 10
+    refillDuration: 600      # 10 minutes
+
+# Deployment Environment
+deploy:
+  env: ${DEPLOY_ENV:development}
+
+# Actuator & Monitoring
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info, metrics, prometheus
+      base-path: /actuator
+  endpoint:
+    health:
+      show-details: when-authorized
+      probes:
+        enabled: true
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+    tags:
+      application: ${spring.application.name}
+      environment: ${deploy.env}
+  
+  # Distributed Tracing
+  tracing:
+    sampling:
+      probability: 1.0  # Sample 100% in dev, reduce in production
+  zipkin:
+    tracing:
+      endpoint: ${ZIPKIN_URL:http://localhost:9411/api/v2/spans}
+
+# Logging Configuration
+logging:
+  level:
+    root: INFO
+    com.medishop.auth: ${LOG_LEVEL:DEBUG}
+    org.springframework.security: INFO
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+
+# OpenAPI Documentation
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    tags-sorter: alpha
+    operations-sorter: alpha
+  show-actuator: true
+
+# Server Configuration
+server:
+  port: ${SERVER_PORT:8080}
+  error:
+    include-message: always
+    include-binding-errors: always
+  compression:
+    enabled: true
+    mime-types: text/html,text/xml,text/plain,text/css,text/javascript,application/javascript,application/json
